@@ -1,0 +1,21 @@
+{
+  "$schema": "https://spacefast.com/schemas/sf.json",
+  // The platform calls /api/recap every hour. The route posts the Slack recap
+  // once a day inside the hours set in sp/config.ts, and does nothing until
+  // Slack is configured there.
+  "crons": [{ "path": "/api/recap", "schedule": "hourly" }],
+  "connectors": {
+    // Optional: the open, unassigned Intercom conversation count in the recap.
+    // Connect Intercom to your team, uncomment this role, and set
+    // INTERCOM_ROLE = "intercom" in sp/config.ts. See the README.
+    //
+    // "intercom": {
+    //   "connector": "intercom",
+    //   "tools": ["search_conversations"],
+    //   // Pinned on the server: open, unassigned, one result per page, since
+    //   // only the search's total_count is read.
+    //   "args": { "search_conversations": { "state": "open", "admin_assignee_id": 0, "per_page": 1 } },
+    //   "cache": "0"
+    // }
+  }
+}

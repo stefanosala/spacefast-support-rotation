@@ -1,0 +1,9 @@
+node_modules/
+sp/dist/
+.sp/
+.spacefast/
+# Agent files that `spacepress init` writes
+AGENTS.md
+.agents/
+.claude/
+.mcp.json
