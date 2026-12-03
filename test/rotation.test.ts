@@ -4,7 +4,10 @@ import { ROSTER, START, WEEKEND_OWNER_WEEKDAY } from "../sp/config";
 import {
   isoOf,
   isWeekend,
+  memberInitial,
+  memberTone,
   parseIso,
+  relativeShift,
   scheduledMember,
   shiftEnd,
   shiftLabel,
@@ -109,5 +112,19 @@ describe("shifts", () => {
     const owner = keyOn(saturday);
     assert.deepEqual(shiftsInRange(owner, start, sunday, sunday), [saturday]);
     assert.deepEqual(shiftsInRange(owner, start, sunday, sunday + 1), []);
+  });
+
+  it("formats relative shift timing and member badges", () => {
+    assert.equal(relativeShift(start, start), "Today");
+    assert.equal(relativeShift(saturday, sunday), "Today");
+    assert.equal(relativeShift(start + 1, start), "Tomorrow");
+    assert.equal(relativeShift(start + 5, start), "In 5 days");
+    assert.equal(relativeShift(start + 14, start), "In 2 weeks");
+    assert.equal(relativeShift(start - 1, start), "");
+
+    assert.equal(memberInitial(ROSTER[0].key), ROSTER[0].name.slice(0, 1).toUpperCase());
+    assert.equal(memberInitial("missing"), "?");
+    assert.notEqual(memberTone(ROSTER[0].key), "gray");
+    assert.equal(memberTone("missing"), "gray");
   });
 });

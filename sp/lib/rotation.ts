@@ -177,3 +177,35 @@ export function shortDate(z: number): string {
   const d = parseInt(iso.slice(8, 10), 10);
   return WEEKDAYS_SHORT[weekday(z)] + " " + String(d) + " " + MONTHS[m - 1].slice(0, 3);
 }
+
+const MEMBER_TONES = ["blue", "purple", "green", "orange", "pink", "yellow"];
+
+/** Consistent avatar hue name for a roster member. */
+export function memberTone(key: string | null | undefined): string {
+  for (let i = 0; i < ROSTER.length; i++) {
+    const m = ROSTER[i];
+    if (m && m.key === key) return MEMBER_TONES[i % MEMBER_TONES.length] ?? "gray";
+  }
+  return "gray";
+}
+
+/** First letter of a roster member's name for avatar marks. */
+export function memberInitial(key: string | null | undefined): string {
+  const m = memberByKey(key);
+  return m && m.name.length > 0 ? m.name.slice(0, 1).toUpperCase() : "?";
+}
+
+/** Short relative timing from `todayZ` to the shift containing day `z`. */
+export function relativeShift(z: number, todayZ: number): string {
+  const startZ = shiftStart(z);
+  const endZ = shiftEnd(startZ);
+  if (todayZ >= startZ && todayZ <= endZ) return "Today";
+  const diff = startZ - todayZ;
+  if (diff === 1) return "Tomorrow";
+  if (diff > 1 && diff < 14) return "In " + String(diff) + " days";
+  if (diff >= 14) {
+    const weeks = floorDiv(diff + 3, 7);
+    return "In " + String(weeks) + " weeks";
+  }
+  return "";
+}

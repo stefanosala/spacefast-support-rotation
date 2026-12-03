@@ -16,18 +16,18 @@ export const requestCover = mutation(
   async ({ db, user }, { day, note }: { day: string; note?: string }) => {
     const me = callerMember(user);
     const parsed = parseIso(day);
-    if (parsed < 0) throw new HttpError(422, "invalid_input", "That is not a date.", "/day");
+    if (parsed < 0) throw new HttpError(422, "invalid_input", "That isn't a valid date.", "/day");
     // A weekend is one shift: a request for either day covers both, keyed by the Saturday.
     const z = shiftStart(parsed);
     if (shiftEnd(z) < today()) throw new HttpError(422, "invalid_input", "That shift has already passed.", "/day");
     const scheduled = scheduledMember(z);
     if (!scheduled || scheduled.key !== me) {
-      throw new HttpError(422, "not_your_shift", "You can only ask for cover on your own shifts.", "/day");
+      throw new HttpError(422, "not_your_shift", "You can only request cover for your own shifts.", "/day");
     }
     const shift = isoOf(z);
     const open = await db.system.covers.get({ day: shift, status: "open" });
     const covered = await db.system.covers.get({ day: shift, status: "covered" });
-    if (open || covered) throw new HttpError(409, "already_requested", "There is already a request for that shift.", "/day");
+    if (open || covered) throw new HttpError(409, "already_requested", "There's already a cover request for that shift.", "/day");
     const text = (note ?? "").trim();
     const row = await db.system.covers.create({
       day: shift,
@@ -53,11 +53,11 @@ export const requestCoverRange = mutation(
     const me = callerMember(user);
     const start = parseIso(from);
     const end = parseIso(to);
-    if (start < 0) throw new HttpError(422, "invalid_input", "Pick the first day you're off.", "/from");
-    if (end < 0) throw new HttpError(422, "invalid_input", "Pick the last day you're off.", "/to");
-    if (end < start) throw new HttpError(422, "invalid_input", "The last day comes before the first.", "/to");
+    if (start < 0) throw new HttpError(422, "invalid_input", "Pick the first day you're away.", "/from");
+    if (end < 0) throw new HttpError(422, "invalid_input", "Pick the last day you're away.", "/to");
+    if (end < start) throw new HttpError(422, "invalid_input", "The last day can't be before the first.", "/to");
     if (end - start >= MAX_RANGE_DAYS) {
-      throw new HttpError(422, "invalid_input", "Ask for at most three months at a time.", "/to");
+      throw new HttpError(422, "invalid_input", "Request up to three months at a time.", "/to");
     }
     const text = (note ?? "").trim();
     let created = 0;
@@ -82,7 +82,7 @@ export const requestCoverRange = mutation(
       throw new HttpError(
         422,
         "no_shifts",
-        skipped > 0 ? "You've already asked for cover on every shift in those dates." : "You have no shifts in those dates.",
+        skipped > 0 ? "You've already requested cover for every shift in those dates." : "You don't have any shifts in those dates.",
         "/from",
       );
     }

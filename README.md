@@ -17,8 +17,8 @@ what you can build on Spacefast without running any servers of your own.
 - **Today at a glance.** The page leads with who is on today and the next
   seven days, then a month calendar you can page through.
 - **Cover requests.** Sign in, ask for cover on one of your shifts with an
-  optional note, and it shows under "Needs cover" until a teammate takes it.
-  The person covering can hand it back; the requester can withdraw an open
+  optional note, and it shows under "Open Cover Requests" until a teammate takes
+  it. The person covering can hand it back; the requester can cancel an open
   request.
 - **Time off in one go.** Ask for cover on every shift you have between two
   dates, such as a holiday. A weekend counts once.
@@ -70,7 +70,7 @@ sf git origin
 git push spacefast main
 ```
 
-Open the Space, choose **Sign in with Spacefast**, and if your Spacefast
+Open the Space, choose **Sign In with Spacefast**, and if your Spacefast
 profile name matches a roster entry, you see your shifts.
 
 ## Configuration
