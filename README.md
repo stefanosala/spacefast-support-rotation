@@ -8,6 +8,10 @@ on [Spacefast](https://spacefast.com).
 It is a complete, working app in a few hundred lines, and a compact tour of
 what you can build on Spacefast without running any servers of your own.
 
+[![Watch the 40-second presentation](docs/demo-poster.png)](https://github.com/stefanosala/spacefast-support-rotation/blob/main/docs/demo.mp4)
+
+> [Watch the 40-second presentation (1080p MP4 with audio)](docs/demo.mp4)
+
 ## What it does
 
 - **A fair schedule.** Weekdays walk the roster in order and carry over from
