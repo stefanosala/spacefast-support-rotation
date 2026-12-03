@@ -51,7 +51,7 @@ export default function Layout({ children, user }: LayoutProps) {
             </a>
           )}
           {member && (
-            <a className="account-pill" href="#your-shifts" title="Jump to your upcoming shifts">
+            <a className="account-pill" href="#calendar" title="Jump to the rotation calendar">
               <span className={"avatar avatar-sm tone-" + memberTone(me)} aria-hidden="true">
                 {memberInitial(me)}
               </span>

@@ -144,18 +144,14 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
     }
   }
 
-  // Signed-in teammate's next shifts (their own, plus any they picked up).
-  const myShifts: Slot[] = [];
+  // Signed-in teammate's next duty shift (their own or one they picked up).
   let myNextDuty: Slot | null = null;
   if (me !== "") {
     let z = shiftStart(t < startZ ? startZ : t);
     const until = z + 70;
-    while (z < until && myShifts.length < 8) {
+    while (z < until && !myNextDuty) {
       const s = slotOf(z, coverByDay);
-      if (s.scheduled === me || s.onDuty === me) {
-        myShifts.push(s);
-        if (!myNextDuty && s.onDuty === me) myNextDuty = s;
-      }
+      if (s.onDuty === me) myNextDuty = s;
       z = shiftEnd(z) + 1;
     }
   }
@@ -414,11 +410,13 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
         </section>
       )}
 
-      {me !== "" && (
-        <section className="card" id="your-shifts" aria-labelledby="mine-heading">
-          <div className="card-head">
-            <div className="card-title-group">
-              <h2 id="mine-heading">Your Upcoming Shifts</h2>
+      <section className="card" id="calendar" aria-labelledby="calendar-heading">
+        <div className="card-head">
+          <div className="card-title-group">
+            <h2 id="calendar-heading">
+              {MONTHS[month - 1]} {String(year)}
+            </h2>
+            {me !== "" && (
               <p className="card-desc">
                 {myNextDuty
                   ? "Next on duty: " +
@@ -428,126 +426,7 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
                       : "")
                   : "No shifts scheduled in the next 10 weeks."}
               </p>
-            </div>
-          </div>
-
-          <details className="timeoff" open={rangeExpanded ? true : undefined}>
-            <summary className="timeoff-summary">
-              <span className="timeoff-summary-left">
-                <span>Request Cover for Time Off</span>
-                <span className="timeoff-summary-sub">Cover all your shifts across a date range at once</span>
-              </span>
-              <svg className="timeoff-chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
-              </svg>
-            </summary>
-            <div className="timeoff-body">
-              <form action={requestCoverRange}>
-                <div className="range-fields">
-                  <label className="field-group">
-                    <span>First day away</span>
-                    <input className="field-input" name="from" type="date" required min={isoOf(t)} />
-                  </label>
-                  <label className="field-group">
-                    <span>Last day away</span>
-                    <input className="field-input" name="to" type="date" required min={isoOf(t)} />
-                  </label>
-                  <label className="field-group range-note-group">
-                    <span>Note (optional)</span>
-                    <input
-                      className="field-input"
-                      name="note"
-                      type="text"
-                      maxLength={280}
-                      placeholder="Holiday, offsite, travelling…"
-                      autoComplete="off"
-                    />
-                  </label>
-                  <button className="button button-primary">Request Cover</button>
-                </div>
-              </form>
-            </div>
-          </details>
-
-          {myShifts.length > 0 && (
-            <ul className="rows">
-              {myShifts.map((s) => {
-                const rel = relativeShift(s.z, t);
-                const isCoveringOthers = s.onDuty === me && s.scheduled !== me;
-                const isCoveredByOther = s.scheduled === me && s.cover !== null && s.cover.status === "covered";
-                const isWaitingCover = s.scheduled === me && s.cover !== null && s.cover.status === "open";
-                const isRegularMine = s.scheduled === me && !s.cover;
-                return (
-                  <li className="row">
-                    <div className="row-main">
-                      <div className="row-title-line">
-                        <strong>{shiftLabel(s.z)}</strong>
-                        {isWeekend(s.z) && <span className="badge badge-neutral">Weekend</span>}
-                        {isCoveringOthers && <span className="badge badge-live">Covering</span>}
-                        {isCoveredByOther && <span className="badge badge-live">Covered</span>}
-                        {isWaitingCover && <span className="badge badge-warning">Needs cover</span>}
-                        {rel !== "" && <span className="row-when">{rel}</span>}
-                      </div>
-                      <span className="row-meta">
-                        {isCoveringOthers && "Covering for " + nameOf(s.scheduled)}
-                        {isCoveredByOther && s.cover && nameOf(s.cover.coveredBy) + " is covering for you"}
-                        {isWaitingCover &&
-                          "Waiting for a teammate to pick it up" +
-                            (s.cover && s.cover.note ? " · " + s.cover.note : "")}
-                        {isRegularMine &&
-                          (isWeekend(s.z) ? "Both Saturday and Sunday — one request covers both days" : "Your regular shift")}
-                      </span>
-                    </div>
-
-                    <div className="row-actions">
-                      {isRegularMine && (
-                        <details className="row-ask">
-                          <summary className="button button-secondary button-sm row-ask-summary">Ask for Cover</summary>
-                          <form action={requestCover} className="ask-inline">
-                            <input type="hidden" name="day" value={s.iso} />
-                            <label className="sr-only" htmlFor={"note-" + s.iso}>
-                              Optional note for {shiftLabel(s.z)}
-                            </label>
-                            <input
-                              className="field-input field-input-sm"
-                              id={"note-" + s.iso}
-                              name="note"
-                              type="text"
-                              maxLength={280}
-                              placeholder="Optional note…"
-                              autoComplete="off"
-                            />
-                            <button className="button button-primary button-sm">Send Request</button>
-                          </form>
-                        </details>
-                      )}
-                      {isWaitingCover && s.cover && (
-                        <form action={cancelCover}>
-                          <input type="hidden" name="id" value={String(s.cover.id)} />
-                          <button className="button button-outline button-sm">Cancel Request</button>
-                        </form>
-                      )}
-                      {isCoveringOthers && s.cover && (
-                        <form action={releaseCover}>
-                          <input type="hidden" name="id" value={String(s.cover.id)} />
-                          <button className="button button-outline button-sm">Hand Back</button>
-                        </form>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <section className="card" aria-labelledby="calendar-heading">
-        <div className="card-head">
-          <div className="card-title-group">
-            <h2 id="calendar-heading">
-              {MONTHS[month - 1]} {String(year)}
-            </h2>
+            )}
           </div>
 
           <div className="calendar-controls">
@@ -600,9 +479,20 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
                 <tr>
                   {week.map((s) => {
                     if (!s) return <td className="day is-empty" />;
+                    const shiftZ = shiftStart(s.z);
+                    const isActiveShift = shiftEnd(shiftZ) >= t;
                     const isOpen = s.cover !== null && s.cover.status === "open";
                     const isCovered = s.cover !== null && s.cover.status === "covered";
                     const isMine = me !== "" && s.onDuty === me;
+                    const isMyRegularShift = me !== "" && isActiveShift && s.scheduled === me && !s.cover;
+                    const isMyOpenShift = me !== "" && isActiveShift && s.scheduled === me && isOpen && s.cover !== null;
+                    const isMyCoveringShift =
+                      me !== "" && isActiveShift && s.onDuty === me && s.scheduled !== me && isCovered && s.cover !== null;
+                    const hasPopover = isMyRegularShift || isMyOpenShift || isMyCoveringShift;
+                    const popoverId = "cover-" + s.iso;
+                    const anchorId = "--day-" + s.iso;
+                    const rel = hasPopover ? relativeShift(shiftZ, t) : "";
+                    const cover = s.cover;
                     return (
                       <td
                         className={
@@ -614,7 +504,50 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
                       >
                         <div className="day-top">
                           <span className="day-num">{s.iso.slice(8, 10).replace(/^0/, "")}</span>
-                          {s.z === t && <span className="day-today-tag">Today</span>}
+                          <div className="day-top-right">
+                            {s.z === t && <span className="day-today-tag">Today</span>}
+                            {hasPopover && (
+                              <button
+                                type="button"
+                                className={"day-help" + (isMyOpenShift ? " day-help-open" : "")}
+                                popovertarget={popoverId}
+                                style={{ anchorName: anchorId }}
+                                aria-label={
+                                  isMyRegularShift
+                                    ? "Ask for cover on " + shiftLabel(shiftZ)
+                                    : isMyOpenShift
+                                      ? "Manage cover request for " + shiftLabel(shiftZ)
+                                      : "Manage covered shift on " + shiftLabel(shiftZ)
+                                }
+                                title={
+                                  isMyRegularShift
+                                    ? "Ask for cover"
+                                    : isMyOpenShift
+                                      ? "Manage cover request"
+                                      : "Shift options"
+                                }
+                              >
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <circle cx="12" cy="12" r="10" />
+                                  <circle cx="12" cy="12" r="4" />
+                                  <path d="m4.93 4.93 4.24 4.24" />
+                                  <path d="m14.83 9.17 4.24-4.24" />
+                                  <path d="m14.83 14.83 4.24 4.24" />
+                                  <path d="m9.17 14.83-4.24 4.24" />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
                         </div>
                         {s.onDuty !== "" && (
                           <div className="day-person">
@@ -632,6 +565,113 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
                         )}
                         {isCovered && <span className="day-swap">for {nameOf(s.scheduled)}</span>}
                         {isMine && <span className="sr-only">(you)</span>}
+
+                        {hasPopover && (
+                          <div
+                            id={popoverId}
+                            popover="auto"
+                            className="day-popover"
+                            style={{ positionAnchor: anchorId }}
+                          >
+                            <div className="day-popover-head">
+                              <div className="day-popover-title-group">
+                                <div className="day-popover-title-line">
+                                  <strong className="day-popover-title">{shiftLabel(shiftZ)}</strong>
+                                  {isWeekend(shiftZ) && <span className="badge badge-neutral">Weekend</span>}
+                                  {isMyOpenShift && <span className="badge badge-warning">Needs cover</span>}
+                                  {isMyCoveringShift && <span className="badge badge-live">Covering</span>}
+                                </div>
+                                {rel !== "" && <span className="day-popover-when">{rel}</span>}
+                              </div>
+                              <button
+                                type="button"
+                                className="day-popover-close"
+                                popovertarget={popoverId}
+                                popovertargetaction="hide"
+                                aria-label="Close"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                  <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z" />
+                                </svg>
+                              </button>
+                            </div>
+
+                            {isMyRegularShift && (
+                              <form action={requestCover} className="day-popover-form">
+                                <p className="day-popover-copy">
+                                  {isWeekend(shiftZ)
+                                    ? "Both Saturday and Sunday — one request covers both days."
+                                    : "Ask a teammate to pick up your shift."}
+                                </p>
+                                <input type="hidden" name="day" value={isoOf(shiftZ)} />
+                                <label className="field-group">
+                                  <span>Note (optional)</span>
+                                  <input
+                                    className="field-input"
+                                    name="note"
+                                    type="text"
+                                    maxLength={280}
+                                    placeholder="Holiday, offsite, travelling…"
+                                    autoComplete="off"
+                                  />
+                                </label>
+                                <div className="day-popover-actions">
+                                  <button
+                                    type="button"
+                                    className="button button-secondary button-sm"
+                                    popovertarget={popoverId}
+                                    popovertargetaction="hide"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button className="button button-primary button-sm">Send Request</button>
+                                </div>
+                              </form>
+                            )}
+
+                            {isMyOpenShift && cover && (
+                              <form action={cancelCover} className="day-popover-form">
+                                <p className="day-popover-copy">
+                                  Waiting for a teammate to pick this up
+                                  {cover.note ? " · " + cover.note : "."}
+                                </p>
+                                <input type="hidden" name="id" value={String(cover.id)} />
+                                <div className="day-popover-actions">
+                                  <button
+                                    type="button"
+                                    className="button button-secondary button-sm"
+                                    popovertarget={popoverId}
+                                    popovertargetaction="hide"
+                                  >
+                                    Close
+                                  </button>
+                                  <button className="button button-outline button-sm">Cancel Request</button>
+                                </div>
+                              </form>
+                            )}
+
+                            {isMyCoveringShift && cover && (
+                              <form action={releaseCover} className="day-popover-form">
+                                <p className="day-popover-copy">
+                                  You're covering for {nameOf(s.scheduled)}. Handing it back reopens the shift for the
+                                  team.
+                                </p>
+                                <input type="hidden" name="id" value={String(cover.id)} />
+                                <div className="day-popover-actions">
+                                  <button
+                                    type="button"
+                                    className="button button-secondary button-sm"
+                                    popovertarget={popoverId}
+                                    popovertargetaction="hide"
+                                  >
+                                    Keep Shift
+                                  </button>
+                                  <button className="button button-outline button-sm">Hand Back</button>
+                                </div>
+                              </form>
+                            )}
+                          </div>
+                        )}
                       </td>
                     );
                   })}
@@ -640,6 +680,62 @@ export default async function Home({ search, user, db }: PageProps<"", { month?:
             </tbody>
           </table>
         </div>
+
+        {me !== "" && (
+          <div className="calendar-footer">
+            <details className="bulk-cover" open={rangeExpanded ? true : undefined}>
+              <summary className="bulk-cover-trigger">
+                <span className="bulk-cover-hint">
+                  Need cover for a single day? Click the help icon on any of your shifts.
+                </span>
+                <span className="button button-secondary button-sm bulk-cover-btn">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18M8 14h8" />
+                  </svg>
+                  <span>Request Bulk Cover</span>
+                </span>
+              </summary>
+              <div className="bulk-cover-panel">
+                <p className="bulk-cover-panel-desc">Cover all your shifts across a date range at once.</p>
+                <form action={requestCoverRange}>
+                  <div className="range-fields">
+                    <label className="field-group">
+                      <span>First day away</span>
+                      <input className="field-input" name="from" type="date" required min={isoOf(t)} />
+                    </label>
+                    <label className="field-group">
+                      <span>Last day away</span>
+                      <input className="field-input" name="to" type="date" required min={isoOf(t)} />
+                    </label>
+                    <label className="field-group range-note-group">
+                      <span>Note (optional)</span>
+                      <input
+                        className="field-input"
+                        name="note"
+                        type="text"
+                        maxLength={280}
+                        placeholder="Holiday, offsite, travelling…"
+                        autoComplete="off"
+                      />
+                    </label>
+                    <button className="button button-primary">Request Cover</button>
+                  </div>
+                </form>
+              </div>
+            </details>
+          </div>
+        )}
       </section>
 
       <section className="card" aria-labelledby="rules-heading">

@@ -41,6 +41,9 @@
   --destructive-soft: color-mix(in oklch, var(--error) 10%, var(--background));
   --destructive-text: var(--error);
 
+  --popover: var(--white);
+  --popover-border: color-mix(in oklch, var(--ink) 10%, transparent);
+  --shadow-popover: 0 14px 36px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06);
   --segment-well: var(--muted-hover);
   --segment-thumb: var(--white);
   --shadow-segment: 0 1px 2px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.08);
@@ -97,6 +100,9 @@
     --destructive-soft: color-mix(in oklch, var(--error) 16%, var(--background));
     --destructive-text: color-mix(in oklch, var(--error) 55%, white);
 
+    --popover: color-mix(in srgb, var(--white) 10%, var(--ink));
+    --popover-border: color-mix(in oklch, var(--white) 14%, transparent);
+    --shadow-popover: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.35);
     --segment-well: var(--muted);
     --segment-thumb: color-mix(in srgb, var(--white) 20%, var(--ink));
     --shadow-segment: 0 1px 2px rgb(0 0 0 / 0.45);
@@ -982,65 +988,6 @@ form[aria-busy="true"] .button {
   padding: 0 10px;
 }
 
-.timeoff {
-  border-radius: 12px;
-  background: var(--well);
-}
-
-.timeoff-summary {
-  list-style: none;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  cursor: pointer;
-  user-select: none;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--foreground);
-  border-radius: 12px;
-  transition: background-color 150ms ease;
-}
-
-.timeoff-summary::-webkit-details-marker {
-  display: none;
-}
-
-.timeoff-summary:hover {
-  background: var(--muted);
-}
-
-.timeoff-summary-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  min-width: 0;
-}
-
-.timeoff-summary-sub {
-  font-weight: 400;
-  color: var(--muted-foreground);
-}
-
-.timeoff-chevron {
-  width: 16px;
-  height: 16px;
-  color: var(--muted-foreground);
-  transition: transform 180ms ease;
-  flex-shrink: 0;
-}
-
-.timeoff[open] .timeoff-chevron {
-  transform: rotate(180deg);
-}
-
-.timeoff-body {
-  padding: 0 14px 14px;
-}
-
 .range-fields {
   display: grid;
   grid-template-columns: minmax(140px, 165px) minmax(140px, 165px) minmax(180px, 1fr) auto;
@@ -1058,36 +1005,6 @@ form[aria-busy="true"] .button {
 
 .field-group .field-input {
   width: 100%;
-}
-
-.row-ask {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.row-ask-summary {
-  list-style: none;
-}
-
-.row-ask-summary::-webkit-details-marker {
-  display: none;
-}
-
-.row-ask[open] .row-ask-summary {
-  display: none;
-}
-
-.ask-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.ask-inline .field-input {
-  width: min(220px, 100%);
 }
 
 /* ── Calendar & Segmented Track Navigation ──────────────────────────────── */
@@ -1237,6 +1154,13 @@ form[aria-busy="true"] .button {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
+  min-height: 22px;
+}
+
+.day-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .day-num {
@@ -1257,6 +1181,205 @@ form[aria-busy="true"] .button {
   font-weight: 600;
   color: var(--live);
   line-height: 1;
+}
+
+.day-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--live) 14%, transparent);
+  color: var(--live);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, transform 150ms ease, color 150ms ease;
+}
+
+.day-help:hover {
+  background: color-mix(in oklch, var(--live) 26%, transparent);
+  transform: scale(1.06);
+}
+
+.day-help:active {
+  transform: scale(0.96);
+}
+
+.day-help-open {
+  background: color-mix(in oklch, var(--warning) 24%, transparent);
+  color: var(--warning-text);
+}
+
+.day-help-open:hover {
+  background: color-mix(in oklch, var(--warning) 36%, transparent);
+}
+
+/* Native HTML Popover for per-day cover actions */
+.day-popover {
+  width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  margin: auto;
+  border: 1px solid var(--popover-border);
+  border-radius: 14px;
+  background: var(--popover);
+  color: var(--foreground);
+  box-shadow: var(--shadow-popover);
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.day-popover::backdrop {
+  background: rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(2px);
+}
+
+@media (min-width: 641px) {
+  @supports (position-anchor: --a) {
+    .day-popover {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      position-area: bottom span-left;
+      margin-top: 8px;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    }
+
+    .day-popover::backdrop {
+      background: transparent;
+      backdrop-filter: none;
+    }
+  }
+}
+
+.day-popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.day-popover-title-group {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.day-popover-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.day-popover-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.day-popover-when {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.day-popover-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.day-popover-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.day-popover-form {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.day-popover-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.day-popover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Calendar Footer: Request Bulk Cover */
+.calendar-footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.bulk-cover {
+  display: grid;
+  gap: 14px;
+}
+
+.bulk-cover-trigger {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bulk-cover-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.bulk-cover-hint {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.bulk-cover[open] .bulk-cover-btn {
+  background: var(--muted-hover);
+}
+
+.bulk-cover-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--well);
+}
+
+.bulk-cover-panel-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.bulk-cover-panel form {
+  margin: 0;
 }
 
 .day-person {
@@ -1425,16 +1548,8 @@ form[aria-busy="true"] .button {
     margin-left: 0;
   }
 
-  .row-ask {
-    width: 100%;
-    align-items: stretch;
-  }
-
-  .ask-inline {
-    justify-content: flex-start;
-  }
-
-  .ask-inline .field-input {
-    flex: 1 1 160px;
+  .bulk-cover-trigger {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
