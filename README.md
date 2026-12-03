@@ -8,9 +8,7 @@ on [Spacefast](https://spacefast.com).
 It is a complete, working app in a few hundred lines, and a compact tour of
 what you can build on Spacefast without running any servers of your own.
 
-[![Watch the 40-second presentation](docs/demo-poster.png)](https://github.com/stefanosala/spacefast-support-rotation/blob/main/docs/demo.mp4)
-
-> [Watch the 40-second presentation (1080p MP4 with audio)](docs/demo.mp4)
+https://github.com/user-attachments/assets/3729b436-67e0-44de-9b5c-b66a6756011b
 
 ## What it does
 
